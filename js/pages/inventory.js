@@ -7,7 +7,8 @@ let invState = {
   items: [],
   selectedCategory: 'ALL',
   searchQuery: '',
-  editingItem: null
+  editingItem: null,
+  activeVariants: []
 };
 
 Router.register('/inventory', async (container) => {
@@ -80,6 +81,52 @@ Router.register('/inventory', async (container) => {
               <select id="itemUnit" class="input-field" required>
                 ${(settings.units || ['Pieces (pcs)']).map(u => `<option value="${u}">${u}</option>`).join('')}
               </select>
+            </div>
+          </div>
+
+          <!-- Sizes & Variants (Grain-Level Stock Maintenance) -->
+          <div style="background:var(--bg-elevated); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:16px; margin-bottom:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="font-weight:700; font-size:var(--text-sm);">${t('inv_sizes_variants')}</div>
+                <div style="font-size:var(--text-xs); color:var(--text-tertiary); margin-top:2px;">
+                  Track separate stock for each size (S, M, L, XL, 32, 8, etc.)
+                </div>
+              </div>
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                <input type="checkbox" id="enableVariantsCheck" style="width:20px; height:20px; accent-color:var(--accent-primary);" onchange="toggleVariantsSection(this.checked)" />
+                <span style="font-size:var(--text-xs); font-weight:600; color:var(--text-secondary);">Enable</span>
+              </label>
+            </div>
+
+            <div id="variantsSection" style="display:none; margin-top:14px; border-top:1px solid var(--border-color); padding-top:14px;">
+              <!-- Quick Presets -->
+              <div style="margin-bottom:12px;">
+                <div style="font-size:var(--text-xs); color:var(--text-secondary); margin-bottom:6px; font-weight:600;">
+                  Quick Presets:
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn-secondary" style="padding:4px 8px; font-size:0.75rem;" onclick="applyVariantPreset('alpha')">Clothing (S, M, L, XL, XXL)</button>
+                  <button type="button" class="btn-secondary" style="padding:4px 8px; font-size:0.75rem;" onclick="applyVariantPreset('waist')">Waist (28, 30, 32, 34, 36, 38)</button>
+                  <button type="button" class="btn-secondary" style="padding:4px 8px; font-size:0.75rem;" onclick="applyVariantPreset('footwear')">Footwear (6, 7, 8, 9, 10, 11)</button>
+                  <button type="button" class="btn-secondary" style="padding:4px 8px; font-size:0.75rem;" onclick="applyVariantPreset('food')">Packs (250g, 500g, 1kg, 5kg)</button>
+                </div>
+              </div>
+
+              <!-- Active Variants Table / List -->
+              <div id="variantsListContainer" style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+                <!-- dynamic variant rows -->
+              </div>
+
+              <!-- Add Custom Variant Input -->
+              <div style="display:flex; gap:8px; align-items:center; background:var(--bg-card); padding:8px 10px; border-radius:var(--radius-md); border:1px dashed var(--border-color);">
+                <input type="text" id="newVariantName" class="input-field" placeholder="Size / Variant (e.g. 42 or XL)" style="flex:1; height:36px; font-size:var(--text-xs);" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomVariant();}" />
+                <input type="number" id="newVariantQty" class="input-field" placeholder="Qty" min="0" style="width:70px; height:36px; font-size:var(--text-xs);" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomVariant();}" />
+                <button type="button" class="btn-primary" style="padding:0 14px; height:36px; font-size:var(--text-xs); font-weight:700;" onclick="addCustomVariant()">
+                  + Add
+                </button>
+              </div>
+
             </div>
           </div>
 
@@ -209,7 +256,35 @@ function renderInventoryList() {
           </div>
         </div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid var(--border-color);">
+        ${(Array.isArray(item.variants) && item.variants.length > 0) ? `
+          <!-- Grain-level size/variant breakdown -->
+          <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--border-color);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span style="font-size:0.68rem; color:var(--text-tertiary); font-weight:700; text-transform:uppercase; letter-spacing:0.5px;">
+                ${t('inv_grain_stock')}:
+              </span>
+              <span style="font-size:0.65rem; color:var(--text-tertiary);">
+                ${item.variants.length} sizes configured
+              </span>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              ${item.variants.map(v => {
+                const vQty = Number(v.quantity) || 0;
+                const isVOut = vQty <= 0;
+                const isVLow = vQty > 0 && vQty <= 2;
+                return `
+                  <span class="badge ${isVOut ? 'badge-danger' : (isVLow ? 'badge-warning' : 'badge-info')}" style="font-size:0.72rem; font-family:var(--font-mono); padding:3px 8px; display:inline-flex; align-items:center; gap:4px;">
+                    <span style="color:var(--text-secondary);">${v.name}:</span>
+                    <strong style="color:#fff;">${vQty}</strong>
+                    ${isVOut ? '<span style="font-size:0.55rem; color:#ff6b6b; font-weight:800; background:rgba(255,107,107,0.2); padding:1px 4px; border-radius:3px;">OUT</span>' : ''}
+                  </span>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid var(--border-color); margin-top:8px;">
           <div style="display:flex; align-items:center; gap:8px;">
             ${isOut 
               ? `<span class="badge badge-danger">${t('inv_out_of_stock')}</span>`
@@ -256,6 +331,7 @@ async function quickAdjustStock(itemId, delta) {
 function openItemModal(itemId = null) {
   const form = document.getElementById('itemForm');
   const deleteBtn = document.getElementById('deleteItemBtn');
+  const enableVariantsCheck = document.getElementById('enableVariantsCheck');
   form.reset();
 
   if (itemId) {
@@ -278,13 +354,164 @@ function openItemModal(itemId = null) {
     if (document.getElementById('itemBatch')) document.getElementById('itemBatch').value = invState.editingItem.extras?.batch || '';
     if (document.getElementById('itemWarranty')) document.getElementById('itemWarranty').value = invState.editingItem.extras?.warranty || '';
 
+    // Load active variants if present
+    if (Array.isArray(invState.editingItem.variants) && invState.editingItem.variants.length > 0) {
+      invState.activeVariants = JSON.parse(JSON.stringify(invState.editingItem.variants));
+      if (enableVariantsCheck) enableVariantsCheck.checked = true;
+      toggleVariantsSection(true);
+    } else {
+      invState.activeVariants = [];
+      if (enableVariantsCheck) enableVariantsCheck.checked = false;
+      toggleVariantsSection(false);
+    }
+    renderVariantRows();
+
     deleteBtn.style.display = 'block';
   } else {
     invState.editingItem = null;
     deleteBtn.style.display = 'none';
+    invState.activeVariants = [];
+    if (enableVariantsCheck) enableVariantsCheck.checked = false;
+    toggleVariantsSection(false);
+    renderVariantRows();
   }
 
   UI.openSheet('itemModal');
+}
+
+function toggleVariantsSection(enabled) {
+  const sec = document.getElementById('variantsSection');
+  const qtyInput = document.getElementById('itemQuantity');
+  if (sec) sec.style.display = enabled ? 'block' : 'none';
+  if (qtyInput) {
+    qtyInput.readOnly = enabled;
+    qtyInput.style.opacity = enabled ? '0.8' : '1';
+    qtyInput.style.background = enabled ? 'var(--bg-elevated)' : 'transparent';
+    if (enabled) recalcTotalFromVariants();
+  }
+}
+
+function renderVariantRows() {
+  const container = document.getElementById('variantsListContainer');
+  if (!container) return;
+
+  if (invState.activeVariants.length === 0) {
+    container.innerHTML = `
+      <div style="text-align:center; padding:12px 8px; color:var(--text-tertiary); font-size:var(--text-xs); background:var(--bg-card); border-radius:var(--radius-md);">
+        No sizes added yet. Tap a quick preset above or type a size name to add.
+      </div>
+    `;
+    recalcTotalFromVariants();
+    return;
+  }
+
+  container.innerHTML = `
+    <div style="display:grid; grid-template-columns:1fr 80px 32px; gap:8px; padding:0 6px; font-size:0.7rem; color:var(--text-tertiary); font-weight:700; text-transform:uppercase;">
+      <span>Size / Variant</span>
+      <span>Stock Qty</span>
+      <span></span>
+    </div>
+    ${invState.activeVariants.map((v) => `
+      <div style="display:grid; grid-template-columns:1fr 80px 32px; gap:8px; align-items:center; background:var(--bg-card); padding:6px 10px; border-radius:var(--radius-md); border:1px solid var(--border-color);">
+        <input 
+          type="text" 
+          class="input-field" 
+          value="${v.name}" 
+          style="height:32px; font-size:var(--text-xs); font-weight:700; padding:4px 8px;" 
+          placeholder="Size"
+          oninput="updateVariantName('${v.id}', this.value)"
+        />
+        <input 
+          type="number" 
+          class="input-field" 
+          value="${v.quantity}" 
+          min="0" 
+          style="height:32px; font-size:var(--text-xs); font-family:var(--font-mono); text-align:center; padding:4px;" 
+          placeholder="0"
+          oninput="updateVariantQty('${v.id}', this.value)"
+        />
+        <button type="button" class="btn-icon" style="width:32px; height:32px; padding:0; display:flex; align-items:center; justify-content:center; color:var(--text-tertiary);" onclick="removeVariant('${v.id}')">
+          ${UI.icon('close', 14)}
+        </button>
+      </div>
+    `).join('')}
+  `;
+
+  recalcTotalFromVariants();
+}
+
+function applyVariantPreset(type) {
+  let names = [];
+  if (type === 'alpha') names = ['S', 'M', 'L', 'XL', 'XXL'];
+  else if (type === 'waist') names = ['28', '30', '32', '34', '36', '38'];
+  else if (type === 'footwear') names = ['6', '7', '8', '9', '10', '11'];
+  else if (type === 'food') names = ['250g', '500g', '1kg', '5kg'];
+
+  names.forEach(name => {
+    if (!invState.activeVariants.some(v => v.name.toLowerCase() === name.toLowerCase())) {
+      invState.activeVariants.push({
+        id: DB.generateId(),
+        name,
+        quantity: 0
+      });
+    }
+  });
+
+  renderVariantRows();
+}
+
+function addCustomVariant() {
+  const nameInput = document.getElementById('newVariantName');
+  const qtyInput = document.getElementById('newVariantQty');
+  const name = nameInput?.value.trim();
+  const qty = parseFloat(qtyInput?.value) || 0;
+
+  if (!name) {
+    Toast.show('Enter a size or variant name (e.g. 42 or XL)');
+    return;
+  }
+
+  if (invState.activeVariants.some(v => v.name.toLowerCase() === name.toLowerCase())) {
+    Toast.show(`Size "${name}" already exists!`);
+    return;
+  }
+
+  invState.activeVariants.push({
+    id: DB.generateId(),
+    name,
+    quantity: qty
+  });
+
+  if (nameInput) nameInput.value = '';
+  if (qtyInput) qtyInput.value = '';
+  nameInput?.focus();
+  renderVariantRows();
+}
+
+function updateVariantName(id, val) {
+  const v = invState.activeVariants.find(item => item.id === id);
+  if (v) v.name = val.trim();
+}
+
+function updateVariantQty(id, val) {
+  const v = invState.activeVariants.find(item => item.id === id);
+  if (v) {
+    v.quantity = Math.max(0, parseFloat(val) || 0);
+    recalcTotalFromVariants();
+  }
+}
+
+function removeVariant(id) {
+  invState.activeVariants = invState.activeVariants.filter(v => v.id !== id);
+  renderVariantRows();
+}
+
+function recalcTotalFromVariants() {
+  const total = invState.activeVariants.reduce((sum, v) => sum + (Number(v.quantity) || 0), 0);
+  const qtyInput = document.getElementById('itemQuantity');
+  if (qtyInput && document.getElementById('enableVariantsCheck')?.checked) {
+    qtyInput.value = total;
+  }
 }
 
 async function saveInventoryItem(e) {
@@ -292,12 +519,16 @@ async function saveInventoryItem(e) {
   const name = document.getElementById('itemName').value.trim();
   const sku = document.getElementById('itemSku').value.trim() || ('SKU-' + Date.now().toString().slice(-6));
   const category = document.getElementById('itemCategory').value;
-  const quantity = parseFloat(document.getElementById('itemQuantity').value) || 0;
   const unit = document.getElementById('itemUnit').value;
   const costPrice = parseFloat(document.getElementById('itemCostPrice').value) || 0;
   const sellPrice = parseFloat(document.getElementById('itemSellPrice').value) || 0;
   const lowStockThreshold = parseFloat(document.getElementById('itemLowStockThreshold').value) || 5;
   const mrp = parseFloat(document.getElementById('itemMrp').value) || 0;
+
+  const hasVariants = !!(document.getElementById('enableVariantsCheck')?.checked && invState.activeVariants.length > 0);
+  const quantity = hasVariants 
+    ? invState.activeVariants.reduce((sum, v) => sum + (Number(v.quantity) || 0), 0)
+    : (parseFloat(document.getElementById('itemQuantity').value) || 0);
 
   const extras = {
     mrp: mrp || null,
@@ -314,6 +545,8 @@ async function saveInventoryItem(e) {
     sku,
     category,
     quantity,
+    hasVariants,
+    variants: hasVariants ? invState.activeVariants : [],
     unit,
     costPrice,
     sellPrice,

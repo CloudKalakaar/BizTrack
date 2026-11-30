@@ -38,8 +38,26 @@ Router.register('/new-sale', async (container) => {
         <span style="position:absolute; left:16px; top:50%; transform:translateY(-50%); color:var(--text-tertiary); pointer-events:none; display:flex; align-items:center;">
           ${UI.icon('search', 16)}
         </span>
-        <div id="saleSearchResults" style="display:none; position:absolute; top:100%; left:0; right:0; background:var(--bg-elevated); border:1px solid var(--border-color); border-radius:var(--radius-lg); max-height:220px; overflow-y:auto; z-index:80; box-shadow:0 8px 32px rgba(0,0,0,0.5); margin-top:4px;">
+        <div id="saleSearchResults" style="display:none; position:absolute; top:100%; left:0; right:0; background:var(--bg-elevated); border:1px solid var(--border-color); border-radius:var(--radius-lg); max-height:320px; overflow-y:auto; z-index:80; box-shadow:0 8px 32px rgba(0,0,0,0.6); margin-top:4px;">
           <!-- dynamic results -->
+        </div>
+      </div>
+
+      <!-- Quick Catalog / Available Products with Size Chips -->
+      <div id="quickCatalogSection" style="margin-bottom:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span style="font-size:var(--text-xs); color:var(--text-secondary); font-weight:700; text-transform:uppercase; letter-spacing:0.5px;">
+            ${t('sale_available_sizes')} • Tap Size to Add
+          </span>
+          <span class="badge badge-info" style="font-size:0.65rem;">
+            ${saleState.allInventory.length} items
+          </span>
+        </div>
+        <div id="quickCatalogList" style="display:flex; flex-direction:column; gap:8px;">
+          ${saleState.allInventory.length === 0 
+            ? `<div style="text-align:center; padding:16px; color:var(--text-tertiary); font-size:var(--text-xs); background:var(--bg-card); border-radius:var(--radius-md);">No products in inventory yet. Add products in Inventory tab.</div>`
+            : saleState.allInventory.map(item => renderProductSaleCard(item)).join('')
+          }
         </div>
       </div>
 
@@ -170,6 +188,71 @@ Router.register('/new-sale', async (container) => {
   updateCalculations();
 });
 
+function renderProductSaleCard(item) {
+  const hasVariants = Array.isArray(item.variants) && item.variants.length > 0;
+
+  return `
+    <div class="card" style="padding:12px 14px; margin-bottom:8px; background:var(--bg-elevated); border:1px solid var(--border-color);">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+        <div style="flex:1;">
+          <div style="font-weight:700; font-size:var(--text-sm); color:var(--text-primary); line-height:1.2;">
+            ${item.name}
+          </div>
+          <div style="font-size:var(--text-xs); color:var(--text-tertiary); margin-top:2px;">
+            ${item.category} • Total Stock: <strong style="color:${item.quantity <= 0 ? 'var(--accent-danger)' : 'var(--text-primary)'};">${item.quantity}</strong> ${item.unit || 'pcs'}
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-weight:700; font-family:var(--font-mono); color:var(--accent-primary); font-size:var(--text-sm);">
+            ${UI.currency(item.sellPrice)}
+          </div>
+        </div>
+      </div>
+
+      ${hasVariants ? `
+        <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--border-color);">
+          <div style="font-size:0.68rem; color:var(--text-secondary); margin-bottom:6px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px;">
+            ${t('sale_select_size')}:
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            ${item.variants.map(v => {
+              const vQty = Number(v.quantity) || 0;
+              const isOut = vQty <= 0;
+              return `
+                <button 
+                  type="button" 
+                  class="btn-secondary" 
+                  style="padding:5px 10px; font-size:0.75rem; font-family:var(--font-mono); display:inline-flex; align-items:center; gap:6px; ${isOut ? 'opacity:0.4; border-color:var(--accent-danger); cursor:not-allowed;' : 'border-color:var(--border-color);'}"
+                  onclick="event.stopPropagation(); addItemVariantToCart('${item.id}', '${v.id}')"
+                  ${isOut ? 'disabled title="Out of stock in this size"' : ''}
+                >
+                  <strong style="color:var(--text-primary); font-size:0.8rem;">${v.name}</strong>
+                  <span class="badge ${isOut ? 'badge-danger' : (vQty <= 2 ? 'badge-warning' : 'badge-info')}" style="font-size:0.65rem; padding:1px 5px;">
+                    ${isOut ? '0 left' : `${vQty} left`}
+                  </span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      ` : `
+        <div style="margin-top:8px;">
+          <button 
+            type="button" 
+            class="btn-secondary" 
+            style="padding:5px 12px; font-size:var(--text-xs); height:30px; display:inline-flex; align-items:center; gap:6px;"
+            onclick="addItemToCart('${item.id}')"
+            ${item.quantity <= 0 ? 'disabled' : ''}
+          >
+            ${UI.icon('plus', 14)}
+            <span>${item.quantity > 0 ? `+ Add (${item.quantity} left)` : 'Out of stock'}</span>
+          </button>
+        </div>
+      `}
+    </div>
+  `;
+}
+
 function onSaleSearch(query) {
   const q = query.toLowerCase().trim();
   const resBox = document.getElementById('saleSearchResults');
@@ -180,64 +263,136 @@ function onSaleSearch(query) {
 
   const matches = saleState.allInventory.filter(item => 
     item.name.toLowerCase().includes(q) || 
-    (item.sku && item.sku.toLowerCase().includes(q))
-  ).slice(0, 6);
+    (item.sku && item.sku.toLowerCase().includes(q)) ||
+    (item.category && item.category.toLowerCase().includes(q)) ||
+    (Array.isArray(item.variants) && item.variants.some(v => v.name.toLowerCase().includes(q)))
+  ).slice(0, 8);
 
   if (matches.length === 0) {
-    resBox.innerHTML = `<div style="padding:12px; color:var(--text-tertiary); text-align:center;">${t('no_results')}</div>`;
+    resBox.innerHTML = `<div style="padding:16px; color:var(--text-tertiary); text-align:center; font-size:var(--text-xs);">${t('no_results')}</div>`;
     resBox.style.display = 'block';
     return;
   }
 
-  resBox.innerHTML = matches.map(item => `
-    <div 
-      onclick="addItemToCart('${item.id}')"
-      style="display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-bottom:1px solid var(--border-color); cursor:pointer; hover:background:var(--bg-hover);"
-    >
-      <div>
-        <div style="font-weight:600; font-size:var(--text-sm);">${item.name}</div>
-        <div style="font-size:var(--text-xs); color:var(--text-tertiary);">
-          ${item.category} • Stock: ${item.quantity} ${item.unit || 'pcs'}
-        </div>
-      </div>
-      <div style="font-weight:700; font-family:var(--font-mono); color:var(--accent-primary);">
-        ${UI.currency(item.sellPrice)}
-      </div>
-    </div>
-  `).join('');
-
+  resBox.innerHTML = matches.map(item => renderProductSaleCard(item)).join('');
   resBox.style.display = 'block';
+}
+
+function addItemVariantToCart(itemId, variantId) {
+  const item = saleState.allInventory.find(i => i.id === itemId);
+  if (!item) return;
+
+  const v = (item.variants || []).find(itemV => itemV.id === variantId);
+  if (!v) {
+    addItemToCart(itemId);
+    return;
+  }
+
+  const maxAvailable = Number(v.quantity) || 0;
+  if (maxAvailable <= 0) {
+    Toast.show(`Size "${v.name}" is out of stock!`);
+    return;
+  }
+
+  const cartKey = `${item.id}_${v.id}`;
+  const existing = saleState.cart.find(c => c.cartKey === cartKey);
+
+  if (existing) {
+    if (existing.qty + 1 > maxAvailable) {
+      Toast.show(`Only ${maxAvailable} available in Size ${v.name}`);
+      return;
+    }
+    existing.qty += 1;
+  } else {
+    saleState.cart.push({
+      cartKey,
+      itemId: item.id,
+      variantId: v.id,
+      variantName: v.name,
+      baseName: item.name,
+      name: `${item.name} (${v.name})`,
+      price: Number(v.sellPrice || item.sellPrice) || 0,
+      qty: 1,
+      maxQty: maxAvailable,
+      unit: item.unit || 'pcs'
+    });
+  }
+
+  const searchInput = document.getElementById('saleItemSearch');
+  if (searchInput) searchInput.value = '';
+  const resBox = document.getElementById('saleSearchResults');
+  if (resBox) resBox.style.display = 'none';
+
+  Toast.show(`Added ${item.name} (${v.name}) to cart`);
+  renderCartView();
 }
 
 function addItemToCart(itemId) {
   const item = saleState.allInventory.find(i => i.id === itemId);
   if (!item) return;
 
-  const existing = saleState.cart.find(c => c.itemId === itemId);
+  if (Array.isArray(item.variants) && item.variants.length > 0) {
+    const available = item.variants.find(v => Number(v.quantity) > 0);
+    if (available) {
+      addItemVariantToCart(item.id, available.id);
+      return;
+    } else {
+      Toast.show('All sizes are currently out of stock!');
+      return;
+    }
+  }
+
+  const maxAvailable = Number(item.quantity) || 0;
+  if (maxAvailable <= 0) {
+    Toast.show('This product is out of stock!');
+    return;
+  }
+
+  const cartKey = item.id;
+  const existing = saleState.cart.find(c => c.cartKey === cartKey);
+
   if (existing) {
+    if (existing.qty + 1 > maxAvailable) {
+      Toast.show(`Only ${maxAvailable} available in stock`);
+      return;
+    }
     existing.qty += 1;
   } else {
     saleState.cart.push({
+      cartKey,
       itemId: item.id,
+      variantId: null,
+      variantName: null,
+      baseName: item.name,
       name: item.name,
       price: Number(item.sellPrice) || 0,
       qty: 1,
+      maxQty: maxAvailable,
       unit: item.unit || 'pcs'
     });
   }
 
-  document.getElementById('saleItemSearch').value = '';
-  document.getElementById('saleSearchResults').style.display = 'none';
+  const searchInput = document.getElementById('saleItemSearch');
+  if (searchInput) searchInput.value = '';
+  const resBox = document.getElementById('saleSearchResults');
+  if (resBox) resBox.style.display = 'none';
+
+  Toast.show(`Added ${item.name} to cart`);
   renderCartView();
 }
 
-function updateCartQty(itemId, delta) {
-  const cartItem = saleState.cart.find(c => c.itemId === itemId);
+function updateCartQty(cartKey, delta) {
+  const cartItem = saleState.cart.find(c => (c.cartKey || c.itemId) === cartKey);
   if (!cartItem) return;
+
+  if (delta > 0 && cartItem.maxQty !== undefined && cartItem.qty + delta > cartItem.maxQty) {
+    Toast.show(`Only ${cartItem.maxQty} available in ${cartItem.variantName ? 'Size ' + cartItem.variantName : 'stock'}`);
+    return;
+  }
 
   cartItem.qty += delta;
   if (cartItem.qty <= 0) {
-    saleState.cart = saleState.cart.filter(c => c.itemId !== itemId);
+    saleState.cart = saleState.cart.filter(c => (c.cartKey || c.itemId) !== cartKey);
   }
   renderCartView();
 }
@@ -248,18 +403,19 @@ function renderCartItems() {
   }
 
   return saleState.cart.map(item => `
-    <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--border-color);">
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(--border-color);">
       <div style="flex:1;">
-        <div style="font-weight:600; font-size:var(--text-sm);">${item.name}</div>
-        <div style="font-size:var(--text-xs); color:var(--text-tertiary);">
+        <div style="font-weight:700; font-size:var(--text-sm); color:var(--text-primary); line-height:1.2;">${item.baseName || item.name}</div>
+        <div style="font-size:var(--text-xs); color:var(--text-secondary); margin-top:2px;">
+          ${item.variantName ? `<span class="badge badge-info" style="font-size:0.68rem; font-weight:700; padding:2px 6px; margin-right:4px;">Size: ${item.variantName}</span>` : ''}
           ${UI.currency(item.price)} / ${item.unit}
         </div>
       </div>
 
       <div style="display:flex; align-items:center; gap:8px;">
-        <button class="btn-secondary" style="width:28px; height:28px; padding:0; display:flex; align-items:center; justify-content:center;" onclick="updateCartQty('${item.itemId}', -1)">-</button>
+        <button class="btn-secondary" style="width:28px; height:28px; padding:0; display:flex; align-items:center; justify-content:center;" onclick="updateCartQty('${item.cartKey || item.itemId}', -1)">-</button>
         <span style="font-family:var(--font-mono); font-weight:700; min-width:24px; text-align:center;">${item.qty}</span>
-        <button class="btn-secondary" style="width:28px; height:28px; padding:0; display:flex; align-items:center; justify-content:center;" onclick="updateCartQty('${item.itemId}', 1)">+</button>
+        <button class="btn-secondary" style="width:28px; height:28px; padding:0; display:flex; align-items:center; justify-content:center;" onclick="updateCartQty('${item.cartKey || item.itemId}', 1)">+</button>
       </div>
 
       <div style="width:80px; text-align:right; font-family:var(--font-mono); font-weight:700;">
@@ -354,11 +510,20 @@ async function completeSaleTransaction() {
       createdAt
     };
 
-    // 1. Deduct stock from inventory
+    // 1. Deduct stock from inventory (grain-level variant deduction)
     for (const c of saleState.cart) {
       const dbItem = await DB.get('inventory', c.itemId);
       if (dbItem) {
-        dbItem.quantity = Math.max(0, (Number(dbItem.quantity) || 0) - c.qty);
+        if (c.variantId && Array.isArray(dbItem.variants)) {
+          const v = dbItem.variants.find(itemV => itemV.id === c.variantId);
+          if (v) {
+            v.quantity = Math.max(0, (Number(v.quantity) || 0) - c.qty);
+          }
+          // Recalculate parent aggregate stock
+          dbItem.quantity = dbItem.variants.reduce((sum, itemV) => sum + (Number(itemV.quantity) || 0), 0);
+        } else {
+          dbItem.quantity = Math.max(0, (Number(dbItem.quantity) || 0) - c.qty);
+        }
         await DB.put('inventory', dbItem);
       }
     }

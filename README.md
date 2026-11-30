@@ -11,6 +11,7 @@
 - **Access Control**: SHA-256 client-side cryptographic license validation mapped to store owners and Google Drive accounts without any recurring database server costs.
 - **Multi-Device Cloud Sync**: Real-time incremental bidirectional database synchronization using Google Identity Services (GIS) and Google Drive API (`drive.file`), enabling store owners to access and edit sales, inventory, and invoices across multiple phones, tablets, and desktop browsers simultaneously.
 - **Point of Sale (POS)**: Instant item lookup, cart quantity management, tax/discount calculation, and support for multiple payment modes (Cash, UPI / QR, Card, Split / Mixed).
+- **Grain-Level Variant & Size Maintenance**: Real-time per-size and per-variant inventory tracking (e.g. Waist 30: 3, 32: 6, 34: 4, 36: 1; Shoes 7, 8, 9, 10; Food 250g, 500g, 1kg). Live size buttons in POS show available quantities (`[ 32 (6 left) ]`) and automatically deduct specific variant stock and parent totals upon sale completion.
 - **On-Demand PDF Invoices**: Generates printable and downloadable tax invoices, and deep-links directly to WhatsApp with automated receipt summaries.
 - **Adaptive Presets**: Out-of-the-box catalog presets and custom fields tailored for:
   - 👕 Clothing & Apparel (Sizes, Colors)
