@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>BizTrack — Track better. Manage Smarter. Grow Faster.</title>
+  
+  <!-- PWA & Mobile Meta Tags -->
+  <meta name="theme-color" content="#0A0A0A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="BizTrack">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg">
+
+  <!-- Fonts: Inter & Noto Sans Kannada -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Core Theme & Stylesheets -->
+  <link rel="stylesheet" href="css/theme.css?v=5">
+  <link rel="stylesheet" href="css/components.css?v=5">
+  <link rel="stylesheet" href="css/layout.css?v=5">
+  <link rel="stylesheet" href="css/animations.css?v=5">
+</head>
+<body>
+
+  <!-- Root Application Layout -->
+  <div id="app" class="app-container">
+    <!-- Desktop Side Navigation Bar -->
+    <nav id="side-nav" class="side-nav" style="display:none;"></nav>
+
+    <!-- Main Dynamic Screen Viewport -->
+    <main id="page-container" class="page-container"></main>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav id="bottom-nav" class="bottom-nav" style="display:none;"></nav>
+
+    <!-- Floating Global Toast -->
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <!-- Google Identity Services (GIS) for Google Drive Cloud Sync -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <!-- Application Configuration & State Engine -->
+  <script src="config/licenses.js?v=5"></script>
+  <script src="js/i18n.js?v=5"></script>
+  <script src="js/db.js?v=5"></script>
+  <script src="js/auth.js?v=5"></script>
+  <script src="js/drive-sync.js?v=5"></script>
+  <script src="js/components.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
+
+  <!-- Application Pages -->
+  <script src="js/pages/activation.js?v=5"></script>
+  <script src="js/pages/setup-wizard.js?v=5"></script>
+  <script src="js/pages/dashboard.js?v=5"></script>
+  <script src="js/pages/inventory.js?v=5"></script>
+  <script src="js/pages/new-sale.js?v=5"></script>
+  <script src="js/pages/invoices.js?v=5"></script>
+  <script src="js/pages/settings.js?v=5"></script>
+
+  <!-- Admin Pages -->
+  <script src="js/pages/admin/admin-dashboard.js?v=5"></script>
+  <script src="js/pages/admin/admin-licenses.js?v=5"></script>
+  <script src="js/pages/admin/admin-shops.js?v=5"></script>
+
+  <!-- PWA Service Worker Registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+          .then(reg => console.log('PWA ServiceWorker registered successfully:', reg.scope))
+          .catch(err => console.log('ServiceWorker registration note:', err));
+      });
+    }
+  </script>
+
+</body>
+</html>

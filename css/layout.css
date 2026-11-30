@@ -1,0 +1,297 @@
+/* ============================================
+   Layout — Grid, Navigation & Responsive
+   ============================================ */
+
+/* ----- App Container ----- */
+.app-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ----- Page Container ----- */
+.page-container {
+  flex: 1;
+  padding: 16px;
+  padding-bottom: 80px;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* ----- Page Header ----- */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  position: sticky;
+  top: 0;
+  background: rgba(10, 10, 10, 0.85);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  z-index: 50;
+}
+
+.page-title {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* =========================================
+   Bottom Navigation (Mobile-first)
+   ========================================= */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  background: var(--bg-card);
+  border-top: 1px solid var(--bg-elevated);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 90;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  padding: 8px;
+  text-decoration: none;
+  position: relative;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  border: none;
+  background: none;
+}
+
+.nav-item.active {
+  color: var(--accent-primary);
+}
+
+.nav-item.active::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  width: 4px;
+  height: 4px;
+  background: var(--accent-primary);
+  border-radius: 50%;
+}
+
+.nav-item .nav-icon {
+  font-size: 1.25rem;
+}
+
+/* ----- Sell Button (FAB in nav) ----- */
+.nav-sell-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--gradient-primary);
+  color: #0A0A0A;
+  font-size: 1.5rem;
+  margin-top: -20px;
+  box-shadow: var(--shadow-glow);
+  z-index: 91;
+  border: none;
+  cursor: pointer;
+  transition: filter 0.2s ease, transform 0.15s ease;
+}
+
+.nav-sell-btn:hover {
+  filter: brightness(1.1);
+}
+
+.nav-sell-btn:active {
+  transform: scale(0.95);
+}
+
+/* =========================================
+   Side Navigation (Desktop)
+   ========================================= */
+.side-nav {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 80px;
+  background: var(--bg-card);
+  border-right: 1px solid var(--border-color);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 20px;
+  gap: 8px;
+  z-index: 90;
+}
+
+.side-nav .nav-item {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  padding: 0;
+  gap: 4px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.side-nav .nav-item:hover {
+  background: var(--bg-hover);
+}
+
+.side-nav .nav-item.active {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.side-nav .nav-item.active::after {
+  display: none;
+}
+
+/* =========================================
+   Grid Helpers
+   ========================================= */
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.content-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+/* ----- Flex Helpers ----- */
+.flex-row {
+  display: flex;
+  flex-direction: row;
+}
+
+.flex-col {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ----- Gap Utilities ----- */
+.gap-4 { gap: 4px; }
+.gap-8 { gap: 8px; }
+.gap-12 { gap: 12px; }
+.gap-16 { gap: 16px; }
+.gap-20 { gap: 20px; }
+.gap-24 { gap: 24px; }
+
+.nav-hidden .bottom-nav,
+.nav-hidden .side-nav,
+#bottom-nav.nav-hidden,
+#side-nav.nav-hidden {
+  display: none !important;
+}
+
+/* =========================================
+   Responsive — Mobile (<768px)
+   ========================================= */
+@media (max-width: 767.98px) {
+  .bottom-nav {
+    display: flex !important;
+  }
+
+  .side-nav {
+    display: none !important;
+  }
+
+  .page-container {
+    margin-left: 0 !important;
+    width: 100% !important;
+    padding-bottom: 80px;
+  }
+
+  .page-header {
+    margin-left: 0 !important;
+    width: 100% !important;
+  }
+}
+
+/* =========================================
+   Responsive — Desktop (≥768px)
+   ========================================= */
+@media (min-width: 768px) {
+  .bottom-nav {
+    display: none !important;
+  }
+
+  .side-nav {
+    display: flex !important;
+  }
+
+  .page-container {
+    margin-left: 80px;
+    width: calc(100% - 80px);
+    max-width: calc(1200px - 80px);
+    padding-bottom: 24px;
+  }
+
+  .page-header {
+    margin-left: 80px;
+    width: calc(100% - 80px);
+  }
+
+  .stat-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .content-split {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .grid-2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* =========================================
+   Responsive — Large Desktop (≥1200px)
+   ========================================= */
+@media (min-width: 1200px) {
+  .page-container {
+    padding: 24px;
+    padding-bottom: 24px;
+  }
+}
