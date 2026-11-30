@@ -26,5 +26,14 @@ const LICENSED_USERS = [
     shopType: "clothing",
     plan: "pro",
     addedOn: "2026-11-30"
+  },
+  {
+    keyHash: "c597b882ca581911ce925d5b8a8f972940088a8427b324762bd425458ea1b6bd",
+    role: "shop",
+    gmail: "manojyaksha@gmail.com",
+    shopName: "Dolly Fashions",
+    shopType: "clothing",
+    plan: "pro",
+    addedOn: "2026-11-30"
   }
 ];

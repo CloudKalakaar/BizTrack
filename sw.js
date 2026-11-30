@@ -3,7 +3,7 @@
  * Offline-first static asset caching & live GitHub Pages update sync
  */
 
-const CACHE_NAME = 'biztrack-v1.3.0';
+const CACHE_NAME = 'biztrack-v1.3.1';
 
 const PRECACHE_ASSETS = [
   './',
