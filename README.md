@@ -25,12 +25,12 @@
 
 ---
 
-## 🔑 Access Keys
+## 🔑 Access Control
 
-| License Type | Key | Role & Permissions |
-| :--- | :--- | :--- |
-| **Demo Shop Key** | `SHOP-DEMO-TEST-2026` | Retail store terminal (Trendz Boutique, Clothing preset, POS, stock & invoices) |
-| **Master Admin Key** | `ADMIN-CTRL-MSTR-2026` | Master controller dashboard, store terminal directory & in-browser license generator |
+BizTrack utilizes client-side SHA-256 cryptographic license key validation. Each terminal license key corresponds to a unique cryptographic hash stored in `config/licenses.js` mapped to authorized store owners and Google Drive accounts.
+
+- To request an authorized retail terminal key, contact the system administrator.
+- Store administrators can generate new terminal license keys and cryptographic hashes directly via the Master Admin console (`#/admin`).
 
 ---
 

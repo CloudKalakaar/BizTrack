@@ -81,7 +81,7 @@ Router.register('/activation', async (container) => {
 
       <div style="margin-top:24px; text-align:center;">
         <span style="font-size:var(--text-xs); color:var(--text-tertiary);">
-          Demo Shop Key: <code style="color:var(--accent-primary); font-family:var(--font-mono); background:#121212; padding:3px 6px; border-radius:6px;">SHOP-DEMO-TEST-2026</code>
+          Protected Terminal • Contact administrator for access key
         </span>
       </div>
 
